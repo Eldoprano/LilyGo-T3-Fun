@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>T-Dongle Remote Keyboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #1a1a1a;
+            color: #fff;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        #main {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        #key-display {
+            font-size: 10rem;
+            font-weight: bold;
+            height: 15rem;
+        }
+        #input {
+            width: 80%;
+            max-width: 500px;
+            padding: 1rem;
+            font-size: 1.5rem;
+            border: 2px solid #333;
+            background-color: #2a2a2a;
+            color: #fff;
+            border-radius: 8px;
+            text-align: center;
+        }
+        #buttons {
+            margin-top: 2rem;
+        }
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            background-color: #333;
+            color: #fff;
+            cursor: pointer;
+            margin: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="main">
+        <div id="key-display"></div>
+        <input type="text" id="input" placeholder="Focus here to type">
+        <div id="buttons">
+            <button class="btn" data-action="ctrl_alt_del">Ctrl+Alt+Del</button>
+            <button class="btn" data-action="win_l">Win+L</button>
+            <button class="btn" data-action="hello_world">Hello World</button>
+            <button class="btn" data-action="open_notepad">Open Notepad</button>
+        </div>
+    </div>
+    <script>
+        const input = document.getElementById('input');
+        const keyDisplay = document.getElementById('key-display');
+        const buttons = document.getElementById('buttons');
+
+        input.addEventListener('keydown', (e) => {
+            e.preventDefault();
+            keyDisplay.textContent = e.key;
+            // Send the key to the dongle
+            fetch('/key', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    key: e.key,
+                    shift: e.shiftKey,
+                    ctrl: e.ctrlKey,
+                    alt: e.altKey,
+                    meta: e.metaKey
+                })
+            });
+        });
+
+        buttons.addEventListener('click', (e) => {
+            if (e.target.classList.contains('btn')) {
+                const action = e.target.dataset.action;
+                if (action) {
+                    fetch('/action', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ action: action })
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
